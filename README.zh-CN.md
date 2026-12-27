@@ -1,6 +1,6 @@
 # Qiiwu
 
-[English](README.md) · **简体中文** · [在 Mac 上运行](#在-mac-上运行) · [导入桌宠](#导入桌宠) · [守护者演示](#守护者演示) · [隐私](#隐私)
+[English](README.md) · **简体中文** · **[下载 Mac 版](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip)** · [安装说明](#在-mac-上运行) · [导入桌宠](#导入桌宠) · [守护者演示](#守护者演示) · [隐私](#隐私)
 
 让橘猫在 Mac 刘海两侧散步，让翠鸟在桌面的树枝间飞来飞去。**Qiiwu** 是一款用 Swift 和 Metal 实时绘制的 macOS 菜单栏桌宠应用，也能加载你自己的 3D 模型。
 
@@ -10,9 +10,15 @@
 
 ## 在 Mac 上运行
 
-**目前提供源码。** GitHub 的 **Code → Download ZIP** 下载的是项目源码。[Releases](https://github.com/haobyte/Qiiwu/releases) 暂无预编译安装包。
+**[下载 Qiiwu 0.6.2 通用版](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip)** · [发布说明](https://github.com/haobyte/Qiiwu/releases/tag/v0.6.2) · [SHA-256 校验文件](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip.sha256)
 
-需要支持 Metal 的 Mac、macOS 13 或更高版本、Xcode 命令行工具和 Python 3.9+。如果还没安装命令行工具，先运行 `xcode-select --install`。
+通用版支持 Apple 芯片和 Intel Mac，需要 macOS 13 或更高版本及 Metal 支持。应用已使用 Developer ID 签名并通过 Apple 公证。
+
+解压 `Qiiwu-0.6.2-universal.zip`，退出正在运行的旧版 Qiiwu，再将 `Qiiwu.app` 拖入「应用程序」。打开应用，点击菜单栏的小屋图标即可选择桌宠。
+
+### 从源码构建
+
+GitHub 的 **Code → Download ZIP** 下载的是项目源码。要自行编译，请先安装 Xcode 命令行工具（`xcode-select --install`）和 Python 3.9+。
 
 ```sh
 git clone https://github.com/haobyte/Qiiwu.git

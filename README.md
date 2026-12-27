@@ -1,6 +1,6 @@
 # Qiiwu
 
-**English** · [简体中文](README.zh-CN.md) · [Build and run](#run-on-mac) · [Import a pet](#import-a-pet) · [Guardian demo](#guardian-demo) · [Privacy](#privacy)
+**English** · [简体中文](README.zh-CN.md) · **[Download for Mac](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip)** · [Setup](#run-on-mac) · [Import a pet](#import-a-pet) · [Guardian demo](#guardian-demo) · [Privacy](#privacy)
 
 A ginger cat walks around your Mac’s notch. A kingfisher flits between branches on your desktop. **Qiiwu** is a native macOS menu bar app that animates both pets with Swift and Metal. You can also bring your own 3D model.
 
@@ -10,9 +10,15 @@ A ginger cat walks around your Mac’s notch. A kingfisher flits between branche
 
 ## Run on Mac
 
-**Source only for now.** GitHub’s **Code → Download ZIP** contains the source. There’s no prebuilt app in [Releases](https://github.com/haobyte/Qiiwu/releases) yet.
+**[Download Qiiwu 0.6.2 for macOS](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip)** · [Release notes](https://github.com/haobyte/Qiiwu/releases/tag/v0.6.2) · [SHA-256](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip.sha256)
 
-You’ll need a Mac with Metal support, macOS 13 or later, Xcode Command Line Tools and Python 3.9+. To install the command line tools, run `xcode-select --install` if needed.
+The universal app runs on Apple silicon and Intel Macs with Metal support and macOS 13 or later. It’s signed with Developer ID and notarized by Apple.
+
+Unzip `Qiiwu-0.6.2-universal.zip`, quit any running copy of Qiiwu, then drag `Qiiwu.app` into **Applications**. Open it and click the house icon in the menu bar.
+
+### Build from source
+
+GitHub’s **Code → Download ZIP** contains the source code. To build it yourself, install Xcode Command Line Tools (`xcode-select --install`) and Python 3.9+.
 
 ```sh
 git clone https://github.com/haobyte/Qiiwu.git
