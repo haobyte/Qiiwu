@@ -1,0 +1,19 @@
+{
+  "name": "qiiwu",
+  "version": "0.6.2",
+  "private": true,
+  "description": "Qiiwu · 在 macOS 刘海和互动湖景中使用自己的 3D 模型与音乐",
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "start": "open dist.noindex/Qiiwu.app",
+    "test": "python3 scripts/test.py",
+    "test:app": "python3 scripts/build.py --test",
+    "package": "python3 scripts/build.py --package"
+  },
+  "devDependencies": {
+    "fflate": "0.8.4",
+    "three": "0.180.0"
+  },
+  "license": "MIT",
+  "type": "module"
+}
