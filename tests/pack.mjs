@@ -18,8 +18,14 @@ try{
   else delete Uint8Array.fromBase64;
 }
 
-const bird=JSON.parse(readFileSync(new URL('../packs/Kingfisher/manifest.json',import.meta.url)));
+const skin=JSON.parse(readFileSync(new URL('../packs/Kingfisher/manifest.json',import.meta.url)));
+const {model,skin:binding,...legacy}=skin;
+const bird={...legacy,colors:['#138998','#133451','#ff9139','#ffefd6']};
 const archive=(m,files={})=>zipSync({'manifest.json':strToU8(JSON.stringify(m)),...files});
+assert.equal(model,'pet.glb');
+assert.equal(binding,'qiiwu-v1');
+assert.throws(()=>unpack(archive(skin)),/skin/);
+assert.deepEqual(unpack(archive(skin,{[model]:new Uint8Array(32)})).m,skin);
 assert.deepEqual(unpack(archive(bird)).m,bird);
 for(const name of ['../outside.glb','/outside.glb','code.js','folder/file.wav']){
   assert.throws(()=>unpack(archive(bird,{[name]:new Uint8Array(2)})));

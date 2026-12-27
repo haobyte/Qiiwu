@@ -11,7 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
-import zipfile
+from bundled_pets import PETS, verify_pets
 
 ENTITLEMENTS = ROOT/'scripts/Qiiwu.entitlements'
 ARCHS = {'arm64', 'x86_64'}
@@ -44,13 +44,9 @@ def verify(app, authority):
     require(b'MetalKit.framework' in libraries and b'WebKit.framework' not in libraries and
             b'JavaScriptCore.framework' not in libraries, 'Unexpected runtime engine')
     resources = app/'Contents/Resources'
-    bird = resources/'Kingfisher.zip'
-    bundles = [f for f in app.rglob('*') if f.suffix.lower() in {'.zip', '.qiiwu', '.coory'}]
-    require(bundles == [bird], 'Unexpected pack in public build')
-    with zipfile.ZipFile(bird) as z:
-        require(z.namelist() == ['manifest.json'] and
-                z.read('manifest.json') == (ROOT/'packs/Kingfisher/manifest.json').read_bytes(),
-                'Unexpected embedded pet data')
+    bundles = {f for f in app.rglob('*') if f.suffix.lower() in {'.zip', '.qiiwu', '.coory'}}
+    require(bundles == {resources / (name + '.zip') for name in PETS}, 'Unexpected pack in public build')
+    verify_pets(resources)
     for f in app.rglob('*'):
         require(not f.is_symlink() and f.suffix.lower() not in
                 {'.html','.js','.mjs','.glb','.gltf','.m4a','.mp3','.coory','.blend','.p8','.p12','.pem','.key'},

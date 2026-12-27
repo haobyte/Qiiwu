@@ -49,7 +49,10 @@ extension MetalPetApp {
                 key.hasPrefix("lake.") || key.hasPrefix("notchOnly.") || key=="originalTexture" {
                 UserDefaults.standard.removeObject(forKey:key)
             }
-            try check(entries.count>=3,"Local pack and both bundled pets available")
+            try check(entries.filter(\.bundled).count==2,"Both bundled pets available")
+            if ProcessInfo.processInfo.environment["QIIWU_TEST_PACK"] != nil {
+                try check(entries.contains { !$0.bundled },"Requested external pack available")
+            }
             try check(pet.panel.ignoresMouseEvents && !pet.panel.isOpaque && !pet.panel.hasShadow,
                       "Transparent, click-through Metal window")
             try check(pet.panel.contentView is MTKView,"Native MetalKit view")
@@ -156,13 +159,14 @@ extension MetalPetApp {
                 for _ in 0..<100 where current?.url != first.url { try await wait(0.05) }
                 try check(current?.url==first.url && pet.notchOnly,"Reload restores per-character range")
                 changeRange(false)
-                try await sample("six-reloaded")
+                let key=first.bundled ? String(first.id.dropFirst()) : "six"
+                try await sample(key+"-reloaded")
                 pet.togglePause()
-                try await sample("six-daily")
+                try await sample(key+"-daily")
                 toggleQuality()
                 for _ in 0..<100 where loading { try await wait(0.05) }
                 try check(pet.paused && fullTexture && pet.textureWidth==4096,"4K toggle keeps the paused pose")
-                try await sample("six-full")
+                try await sample(key+"-full")
                 toggleQuality()
                 for _ in 0..<100 where loading { try await wait(0.05) }
                 try check(pet.paused && !fullTexture && pet.textureWidth==1024,"Return to daily texture")

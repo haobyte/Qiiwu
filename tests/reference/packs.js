@@ -1,7 +1,6 @@
 import {loadPetSkin} from './pet-skin.js';
 import {unzipSync,strFromU8} from 'fflate';
-import {makeCat,ground} from './cat.mjs';
-import {makeBird} from './bird.js';
+import {ground} from './cat.mjs';
 import {readModel} from './pack-model.js';
 import {disposeTree} from './imports.js';
 import {sixLeg} from './six-leg.js';
@@ -109,7 +108,7 @@ export function unpack(bytes){
   }
   if(m.driver==='avian'){
     requireField(w.type!=='lake','avian wallpaper');
-    requireField(Array.isArray(m.colors)&&m.colors.length===4&&m.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)),'colors');
+    if(!m.model)requireField(Array.isArray(m.colors)&&m.colors.length===4&&m.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)),'colors');
     const hits=m.show?.hits;
     requireField(m.show?.type==='peck'&&Array.isArray(hits)&&hits.length===3&&hits.every((v,i)=>Number.isFinite(v)&&v<12&&v>(i?hits[i-1]+.54:2.7))&&
       Number.isFinite(m.show.reach)&&m.show.reach>.15&&m.show.reach<.8,'show');
@@ -152,8 +151,8 @@ export async function prepare(renderer,{m,entries={}},environment){
   const image=w.type==='photo'?await loadImage(entries[w.image]):undefined;
   const modelShield=m.shield?.endsWith('.glb');
   const shield=m.shield&&!modelShield?await loadImage(entries[m.shield]):null;
-  const actor=m.skin==='qiiwu-v1'&&['cat','avian'].includes(m.driver)?
-    await loadPetSkin(renderer,entries[m.model],m.driver):m.driver==='cat'?makeCat():m.driver==='avian'?makeBird(m.colors):
+  const actor=['cat','avian'].includes(m.driver)?
+    await loadPetSkin(renderer,entries[m.model],m.driver):
     m.driver==='six-leg'?await sixLeg(renderer,entries[m.model],m.skeleton):
     await readModel(entries[m.model],ground,m.animations);
   if(modelShield){

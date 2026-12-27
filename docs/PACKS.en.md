@@ -4,13 +4,13 @@
 
 A pet pack is a ZIP with a `manifest.json` file. The manifest selects a driver for the pet and defines its model, animations, wallpaper, sound and interactions. The main app reads ZIP and GLB files in Swift, renders with MetalKit and plays audio with AVFoundation. It never runs scripts from a pack or extracts the archive to disk.
 
-**The public build includes a procedurally generated ginger cat and kingfisher.** Choose the kingfisher to try the grove wallpaper and **Peck the Apple**. Eye summoning and palm parry require a separate, compatible six-leg pack. The repository includes no six-leg model, private GLB files or pet soundtracks.
+**Qiiwu’s author created the built-in ginger cat and kingfisher in Tripo and rigged them locally.** Choose the kingfisher to try the grove wallpaper and **Peck the Apple**. Eye summoning and palm parry require a separate, compatible six-leg pack. The repository includes no six-leg model or pet soundtracks.
 
-[Create a pack](#create-and-install-a-pack) · [GLB example](#standard-glb-example) · [Drivers](#drivers) · [Wallpapers](#wallpapers) · [Palm parry](#palm-parry) · [Custom rigs](#local-rigged-models-v06)
+[Create a pack](#create-and-install-a-pack) · [GLB example](#standard-glb-example) · [Drivers](#drivers) · [Wallpapers](#wallpapers) · [Palm parry](#palm-parry) · [Cat and bird rigs](#cat-and-bird-rigs)
 
 ## Create and install a pack
 
-To try the packer without a model, run this command from the project root. It packages the [kingfisher manifest](../packs/Kingfisher/manifest.json). The app generates the bird when you import the ZIP. Choose an unused output path because an explicit path replaces any file at that location.
+To try the packer, run this command from the project root. It packages the [kingfisher manifest](../packs/Kingfisher/manifest.json) and the `pet.glb` model in the same folder. Choose an unused output path because an explicit path replaces any file at that location.
 
 ```sh
 python3 scripts/pack.py packs/Kingfisher ~/MyBird.zip
@@ -76,8 +76,8 @@ With no clips, the model moves as a whole. Importing it does not create bones, j
 | `driver` | Assets and behavior |
 | --- | --- |
 | `glb` | Set `model`. The pet can roam and use lake, grove or photo wallpapers. Standard GLB packs do not offer entrances, pointer shows or music |
-| `cat` | The cat walks beside the notch or below the menu bar on displays without one. This driver ignores wallpaper and music, has no full-screen show and hides the action bar |
-| `avian` | Supports `grove` or `photo`. For a generated bird, provide four `#RRGGBB` colors for the back, wings, chest and cheeks, in that order. Set `show.type` to `peck`. See the [kingfisher example](../packs/Kingfisher/manifest.json) |
+| `cat` | The cat walks beside the notch or below the menu bar on displays without one. This driver ignores wallpaper and music, has no full-screen show and hides the action bar. See the [ginger cat example](../packs/Ginger/manifest.json) |
+| `avian` | Supports `grove` or `photo`. Set `show.type` to `peck`. See the [kingfisher example](../packs/Kingfisher/manifest.json) |
 | `six-leg` | Requires `model`, `rig` and a `lake` wallpaper. Compatible rigs support individual foot contacts, screen-edge walks, aiming and entrances |
 
 For birds, `show.hits` gives the times of three pecks in seconds. The first must come after 2.7 seconds, successive hits must be more than 0.54 seconds apart, and the last must come before 12 seconds. The arc height `show.reach` must be greater than 0.15 and less than 0.8. The third peck cracks the glass at the projected beak position. Qiiwu estimates the target from the menu bar height. The Apple logo may be out of sight when the menu bar is hidden.
@@ -173,13 +173,16 @@ If you specify `cues`, include all three clips as separate stereo, 44.1 kHz, 16-
 
 To replace recordings, rebuild the pack and replace the ZIP in the library. No app rebuild is needed.
 
-## Local rigged models (v0.6)
+## Cat and bird rigs
 
-The `cat` and `avian` drivers accept a custom rig when you set both `"skin":"qiiwu-v1"` and `"model":"pet.glb"`. Qiiwu animates the skin every frame. Importing a standalone GLB does not activate these behaviors. Share rigged pets as ZIPs.
+The [ginger cat](../packs/Ginger/) and [kingfisher](../packs/Kingfisher/) folders each contain a `manifest.json`, a textured `pet.glb` and a `preview.png`. The build script puts the manifest and model into a ZIP and uses the preview separately for the menu card. Both models are already rigged.
+
+For your own `cat` or `avian` pack, set both `"skin":"qiiwu-v1"` and `"model":"pet.glb"`. Import the ZIP to let Qiiwu animate the skin every frame. Standalone GLB imports use only the model’s own animation clips.
+
+Older external `cat` and `avian` packs that omit both `model` and `skin` use the corresponding built-in model. Older `avian` manifests still require four `#RRGGBB` values in `colors`. The model’s texture determines the plumage, so changing those values has no visual effect.
 
 - Use a Y-up, +X-forward rest pose and identity joint rotations. The reference rigs have `Body`, `Head` and a `Blink` morph. The cat has four `Upper → Lower → Paw` chains, six linked tail joints and a `Muzzle` anchor. Each wing uses `Wing → Fan → Tip`, and `BeakTip` marks the tip of the beak. See [Motion.swift](../src/metal/Motion.swift) for exact names and constraints.
-- [rig_pets.py](../scripts/rig_pets.py) targets two specific source scans and requires NumPy and SciPy. It expects simplified, uncompressed, single-material `Ginger-Qiiwu.glb` and `Kingfisher-Qiiwu.glb` with embedded textures. Other models require recalibrating the joints and weights. The outputs include a skeleton, skin and blink morph.
-- Put `Ginger.glb`, `Kingfisher.glb` and matching PNG previews in one folder. Run `python3 scripts/build.py --package --rigged-pets DIR`, replacing `DIR` with that folder. The result goes to `private/local-release.noindex/` and preserves the built-in cards and preference keys. The standard `python3 scripts/build.py --package` never reads those assets. Keep personal assets outside the public repository.
+- [rig_pets.py](../scripts/rig_pets.py) targets the original unrigged cat and bird meshes and requires NumPy and SciPy. It expects simplified, uncompressed, single-material `Ginger-Qiiwu.glb` and `Kingfisher-Qiiwu.glb` with embedded textures. Other models require recalibrating the joints and weights. The outputs include a skeleton, skin and blink morph.
 
 ## Code map
 
@@ -199,10 +202,10 @@ QIIWU_TEST_PACK="/path/to/MyPet.zip" npm run test:app
 
 ## Metal desktop preview
 
-Run `python3 scripts/build_metal.py --package` for the early standalone `Qiiwu Metal.app` preview. It has a separate menu and preferences and can open local six-leg ZIPs read-only. It ships without personal models by default and does not import the opened ZIP into the main library. For full import, audio, camera and show support, use the main `Qiiwu.app`.
+Run `python3 scripts/build_metal.py --package` for the early standalone `Qiiwu Metal.app` preview. It includes the same cat and kingfisher and uses a separate menu and preferences. It can open local six-leg ZIPs read-only without copying them into the main library. For full import, audio, camera and show support, use the main `Qiiwu.app`.
 
-Turn on **Lake wallpaper** in the Metal menu. It starts off for each pet. No manifest or rig edits are required. Metal draws the surface, rocks, reflections and splashes. Flips are unavailable while the lake is on. Switching to a locally rigged cat or bird exits the lake.
+Turn on **Lake wallpaper** in the Metal menu. It starts off for each pet. No manifest or rig edits are required. Metal draws the surface, rocks, reflections and splashes. Flips are unavailable while the lake is on. Switching to either built-in pet exits the lake.
 
-To package a private preview with your own rigged models and PNG previews, run `python3 scripts/build_metal.py --rigged-pets DIR --package`. For the standalone desktop checks, run `python3 scripts/build_metal.py --check --rigged-pets DIR` in an isolated source copy inside a `.noindex` directory outside the repository. Set `QIIWU_TEST_PACK` to the absolute path of a six-leg test ZIP, then run the executable inside the generated check app.
+For the standalone desktop checks, run `python3 scripts/build_metal.py --check` in an isolated source copy inside a `.noindex` directory outside the repository. Set `QIIWU_TEST_PACK` to the absolute path of a six-leg test ZIP, then run the executable inside the generated check app.
 
 Append `--measure` to that executable to sample desktop roaming, wading, notch only, the lake with the pet hidden and the return to the desktop, in that order. Add `--full-size` to repeat at source texture resolution. Keep the desktop visible. The report includes process memory, CPU usage, Metal command buffer execution time and completed frame rate.

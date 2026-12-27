@@ -1,6 +1,8 @@
 # Qiiwu · 本地数据
 
-应用不需要账号，没有广告、遥测或上传服务。公开版的内置宠物以代码生成，应用不附带 GLB 或背景音乐。主应用使用 Swift 和 MetalKit 在本机绘制角色及壁纸，使用 AVFoundation 处理音频和摄像头采集。运行时不加载网页、WebKit 或 JavaScript。启动时只恢复 Qiiwu 自己的宠物库和设置，不读取 Coory 的角色库或偏好。你可以手动导入旧版角色包。通过检查后，模型和音乐的副本及文件名保存在本机的 `~/Library/Application Support/app.qiiwu.pet/`。每只宠物的缩略图由 3D 模型在本机单独渲染，和朝向一起保存在宠物库中。切换宠物不会删除其他模型，换歌会替换上一首音乐。移除宠物会删除它的本机副本和缩略图，移除音乐只删除音乐副本。源文件不受影响。应用在本机偏好设置中记录上次选择的宠物、界面语言、壁纸偏好、贴图分辨率选项和静音状态。
+应用不需要账号，没有广告、遥测或上传服务。橘猫和翠鸟的 GLB 模型、贴图和预览图随应用提供，可以离线使用。应用不附带背景音乐。主应用使用 Swift 和 MetalKit 在本机绘制角色及壁纸，使用 AVFoundation 处理音频和摄像头采集。运行时不加载网页、WebKit 或 JavaScript。
+
+启动时只恢复 Qiiwu 自己的宠物库和设置，不读取 Coory 的角色库或偏好。你可以手动导入旧版角色包。通过检查后，导入的模型和音乐的副本及文件名保存在本机的 `~/Library/Application Support/app.qiiwu.pet/`。单独导入的 GLB 会在本机生成缩略图，和朝向一起保存在宠物库中。切换宠物不会删除其他模型，换歌会替换上一首音乐。移除宠物会删除它的本机副本和缩略图，移除音乐只删除音乐副本。源文件不受影响。应用在本机偏好设置中记录上次选择的宠物、界面语言、壁纸偏好、贴图分辨率选项和静音状态。
 
 导入的角色包保存在上述目录的 `Packs/` 子目录中。包内配乐和战斗音效随包保留，播放时在本机解码。更换或移除默认音乐不会改动包内音频。移除角色包时，包内的音频也会随之移出角色库。
 
@@ -14,13 +16,13 @@
 
 原始画面、手部关键点与校准数据仅在本机内存中处理，不录制、不上传、不使用麦克风。切换宠物或模式、系统睡眠、退出应用时，检测会自动关闭。湖景加载失败并退回桌宠模式时也会关闭检测。可在系统设置的隐私与安全性中撤销授权。
 
-模型和音乐的加载在本机完成。模型指南提到的 Tripo 是独立第三方服务。Qiiwu 不连接 Tripo，也不会代你提交图片或文字。
+模型和音乐的加载在本机完成。作者使用独立第三方服务 Tripo 制作内置模型。Qiiwu 不连接 Tripo，也不会代你提交图片或文字。
 
 ## Local data
 
-The main app uses Swift and MetalKit for local rendering and AVFoundation for audio and camera capture. It runs without web pages, WebKit or JavaScript.
+The ginger cat and kingfisher come with the app, including their GLB models, textures and preview images. Both work offline. The app includes no background music. It uses Swift and MetalKit for local rendering and AVFoundation for audio and camera capture. It runs without web pages, WebKit or JavaScript.
 
-At startup Qiiwu restores its own pet library and settings without reading Coory’s library or preferences. You can import older packs manually. Qiiwu stores the files you select and their names in `~/Library/Application Support/app.qiiwu.pet/`. It renders each thumbnail locally from the model alone and saves it with that pet’s orientation. Removing a pet deletes its local copy and thumbnail. Changing the shared music replaces the previous track. Your original files stay intact. The app remembers your last pet, language, display mode, texture resolution and mute setting locally. It has no accounts, telemetry or upload service.
+At startup Qiiwu restores its own pet library and settings without reading Coory’s library or preferences. You can import older packs manually. Qiiwu stores the files you select and their names in `~/Library/Application Support/app.qiiwu.pet/`. For standalone GLB imports, it renders a thumbnail locally and saves it with that pet’s orientation. Removing a pet deletes its local copy and thumbnail. Changing the shared music replaces the previous track. Your original files stay intact. The app remembers your last pet, language, display mode, texture resolution and mute setting locally. It has no accounts, telemetry or upload service.
 
 Imported packs live in the `Packs/` subfolder. Soundtracks and combat effects stay inside each pack and are decoded locally. Changing or removing the default track leaves pack audio intact. Removing a pack also removes its audio from the library.
 
@@ -34,7 +36,7 @@ Vision detects hand joints locally. Qiiwu recognizes gestures from palm motion, 
 
 Frames, hand joints and calibration data are processed only in memory. Qiiwu does not save or upload camera images or use the microphone. Switching pets or modes, putting your Mac to sleep, or quitting Qiiwu stops detection. Detection also stops if the lake fails to load and Qiiwu returns to pet mode. You can revoke camera access in System Settings at any time.
 
-Models and music load locally. Tripo, mentioned in the model guide, is an independent third-party service. Qiiwu does not connect to Tripo or send it images or text on your behalf.
+Models and music load locally. Qiiwu’s author created the built-in models with Tripo, an independent third-party service. Qiiwu does not connect to Tripo or send it images or text on your behalf.
 
 ## 独立 Metal 桌宠试用版
 

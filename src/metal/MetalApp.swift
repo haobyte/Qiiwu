@@ -6,7 +6,7 @@ struct MetalChoice: Equatable {
     let id: String
     let name: String
     let url: URL
-    var bundled: Bool { id == "@cat" || id == "@bird" }
+    var bundled: Bool { BundledPet(rawValue:id) != nil }
 }
 
 // The preview has its own identity. The existing app's library is read-only.
@@ -81,9 +81,9 @@ final class MetalPetApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
                   let name=try? MetalAsset.packName(url) else { continue }
             list.append(MetalChoice(id:url.lastPathComponent,name:name,url:url))
         }
-        for (id,resource,title) in [("@cat","Ginger",Phrase.catTitle),("@bird","Kingfisher",Phrase.birdTitle)] {
-            if let file=Bundle.main.url(forResource:resource,withExtension:"glb") {
-                list.append(MetalChoice(id:id,name:text(title),url:file))
+        for pet in BundledPet.allCases {
+            if let file=pet.archive {
+                list.append(MetalChoice(id:pet.rawValue,name:text(pet == .cat ? .catTitle : .birdTitle),url:file))
             }
         }
         if let c=current,!list.contains(where:{ $0.url == c.url }) { list.insert(c,at:0) }
@@ -106,7 +106,7 @@ final class MetalPetApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             defer { loading=false; item.button?.title=" Metal" }
             do {
                 let asset=try await Task.detached(priority:.userInitiated) {
-                    try autoreleasepool { try MetalAsset.load(choice.url) }
+                    try autoreleasepool { try MetalAsset.load(MetalArchive(choice.url),bundled:BundledPet(rawValue:choice.id)) }
                 }.value
                 try autoreleasepool {
                     try pet.load(asset,restricted:restricted(choice),fullTexture:quality,preservePose:keepPose)

@@ -128,6 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @preconcurrency Observ
         panel.alphaValue = 0
         if CommandLine.arguments.contains("--initial-language-test") {
             UserDefaults.standard.removeObject(forKey:"selectedPack")
+            UserDefaults.standard.removeObject(forKey:"originalTexture")
             for key in UserDefaults.standard.dictionaryRepresentation().keys
                 where key.hasPrefix("wallpaper.") || key.hasPrefix("notchOnly.") {
                 UserDefaults.standard.removeObject(forKey:key)
@@ -161,7 +162,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @preconcurrency Observ
         started=true
         refreshControls()
         Task { @MainActor in
-            await previewBuiltins()
+            previewBuiltins()
             await restoreLibrary()
             if !hasModel && !popover.isShown { toggleControls() }
             #if APP_CHECK
@@ -287,10 +288,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @preconcurrency Observ
         defer { importing=false; refreshControls() }
         do {
             let model=try await Task.detached {
-                try autoreleasepool { () throws -> MetalAsset in
-                    if let url { return try MetalAsset.load(url) }
-                    guard key=="@cat" else { throw ImportIssue.format }
-                    return try MetalAsset.builtinCat()
+                try autoreleasepool {
+                    guard let url else { throw ImportIssue.format }
+                    return try MetalAsset.load(MetalArchive(url),bundled:BundledPet(rawValue:key))
                 }
             }.value
             guard self.pack?.key==key, model.driver==pack.driver else { throw ImportIssue.format }

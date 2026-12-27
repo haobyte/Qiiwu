@@ -1,20 +1,20 @@
 # Qiiwu
 
-[English](README.md) · **简体中文** · **[下载 Mac 版](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip)** · [安装说明](#在-mac-上运行) · [导入桌宠](#导入桌宠) · [守护者演示](#守护者演示) · [隐私](#隐私)
+[English](README.md) · **简体中文** · **[下载 Mac 版](https://github.com/haobyte/Qiiwu/releases/download/v0.6.3/Qiiwu-0.6.3-universal.zip)** · [安装说明](#在-mac-上运行) · [导入桌宠](#导入桌宠) · [守护者演示](#守护者演示) · [隐私](#隐私)
 
 让橘猫在 Mac 刘海两侧散步，让翠鸟在桌面的树枝间飞来飞去。**Qiiwu** 是一款用 Swift 和 Metal 实时绘制的 macOS 菜单栏桌宠应用，也能加载你自己的 3D 模型。
 
-![内置翠鸟在 macOS 程序坞上方的晨雾山林里飞过树枝](docs/kingfisher.gif)
+![内置翠鸟从树枝上飞起，啄了三下菜单栏的苹果标志，飞回原来的树枝](docs/kingfisher.gif)
 
-*想试试图里的场景？选中「翠鸟」，打开「专属壁纸」，再点击桌面上没有被窗口挡住的树枝附近。*
+*选中「翠鸟」，打开「专属壁纸」，再点击「啄苹果」。第三下啄击会触发短暂的碎屏特效。*
 
 ## 在 Mac 上运行
 
-**[下载 Qiiwu 0.6.2 通用版](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip)** · [发布说明](https://github.com/haobyte/Qiiwu/releases/tag/v0.6.2) · [SHA-256 校验文件](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip.sha256)
+**[下载 Qiiwu 0.6.3 通用版](https://github.com/haobyte/Qiiwu/releases/download/v0.6.3/Qiiwu-0.6.3-universal.zip)** · [发布说明](https://github.com/haobyte/Qiiwu/releases/tag/v0.6.3) · [SHA-256 校验文件](https://github.com/haobyte/Qiiwu/releases/download/v0.6.3/Qiiwu-0.6.3-universal.zip.sha256)
 
 通用版支持 Apple 芯片和 Intel Mac，需要 macOS 13 或更高版本及 Metal 支持。应用已使用 Developer ID 签名并通过 Apple 公证。
 
-解压 `Qiiwu-0.6.2-universal.zip`，退出正在运行的旧版 Qiiwu，再将 `Qiiwu.app` 拖入「应用程序」。打开应用，点击菜单栏的小屋图标即可选择桌宠。
+解压 `Qiiwu-0.6.3-universal.zip`，退出正在运行的旧版 Qiiwu，再将 `Qiiwu.app` 拖入「应用程序」。打开应用，点击菜单栏的小屋图标即可选择桌宠。
 
 ### 从源码构建
 
@@ -31,10 +31,10 @@ open dist.noindex/Qiiwu.app
 
 ## 认识内置桌宠
 
-点击菜单栏的小屋图标。全新角色库里有两只由代码生成的桌宠，无需另下模型、选择音乐或开启摄像头。
+点击菜单栏的小屋图标即可选择桌宠。作者用 Tripo 生成了[橘猫和翠鸟的模型](NOTICE.md#内置桌宠)，在本地为它们绑定了骨骼。模型和贴图都随应用提供，可以离线使用，无需 Tripo 账号、音乐或摄像头权限。
 
 - **橘猫**会在刘海两侧散步，偶尔动动耳朵、摇摇尾巴。没有刘海的屏幕上，它会在菜单栏下方走动。
-- **翠鸟**可以飞去「啄苹果」，也可以栖息在「晨雾山林」里。关闭「专属壁纸」就能看到原来的桌面，macOS 的壁纸设置保持不变。
+- **翠鸟**可以飞去「啄苹果」，也可以栖息在「晨雾山林」里。点击桌面上没有被窗口挡住的树枝附近，翠鸟就会飞过去。关闭「专属壁纸」就能看到原来的桌面，macOS 的壁纸设置保持不变。
 
 <img src="docs/menu.png" width="330" alt="我的宠物中的两只内置角色"> <img src="docs/loaded.png" width="330" alt="选中翠鸟后的专属壁纸、原始分辨率贴图和啄苹果选项">
 
@@ -48,7 +48,7 @@ open dist.noindex/Qiiwu.app
 | Qiiwu 角色包（`.zip`） | **添加… → 导入包…** | 直接选 ZIP，无需解压。包内清单决定模型、动作和可选的互动壁纸。 |
 | 兼容的六足角色包 | **添加… → 导入包…** | 根据角色包支持的功能，沿屏幕边缘巡游、踏水登场，或用手掌把光束反弹回去。 |
 
-**找不到手掌盾反？** 要使用盾反，需要另备带有专用骨骼绑定和相应动作的[六足角色包](docs/PACKS.md#内置驱动)。内置猫鸟和单独导入的 GLB 都没有摄像头开关。仓库提供动作驱动代码，六足模型、Tripo 模型和配乐需自行准备。
+**找不到手掌盾反？** 要使用盾反，需要另备带有专用骨骼绑定和相应动作的[六足角色包](docs/PACKS.md#内置驱动)。内置猫鸟和单独导入的 GLB 都没有摄像头开关。仓库提供动作驱动代码，六足模型和可选配乐需自行准备。
 
 [GLB 与 Tripo 指南](docs/MODELS.zh-CN.md) · [制作角色包](docs/PACKS.md) · [盾反手势与盾牌](docs/PACKS.md#手掌盾反) · [常见问题](docs/MODELS.zh-CN.md#常见问题)
 
@@ -121,4 +121,4 @@ iconutil -c icns -o assets/Qiiwu.icns build.noindex/Qiiwu.iconset
 
 </details>
 
-[角色包测试](docs/PACKS.md#测试角色包) · [签名与公证](docs/RELEASE.md) · [MIT 许可](LICENSE) · [素材与致谢](NOTICE.md)
+[角色包测试](docs/PACKS.md#测试角色包) · [签名与公证](docs/RELEASE.md) · [MIT 代码许可](LICENSE) · [素材与致谢](NOTICE.md)

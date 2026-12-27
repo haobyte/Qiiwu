@@ -118,14 +118,30 @@ struct AssetTests {
             _ = try MetalAsset.model(model(replace:(#""bufferView":7,"mimeType":"image/png""#, #""uri":"remote.png""#)))
             preconditionFailure("Accepted an external image")
         } catch MetalAssetError.external {}
-        for pet in [try MetalAsset.builtinCat(),try MetalAsset.builtinBird()] {
+        for bundled in BundledPet.allCases {
+            guard let url=bundled.archive else { throw MetalAssetError.archive }
+            let pet=try MetalAsset.load(MetalArchive(url),bundled:bundled)
             precondition(!pet.mesh.image.isEmpty && pet.mesh.parts.count==1 && pet.mesh.indices.count>500)
-            precondition(pet.skeleton.jointNodes.count<=64)
+            precondition(pet.skeleton.jointNodes.count == (bundled == .cat ? 23 : 12))
             precondition(pet.mesh.joints.allSatisfy { $0.max() < pet.skeleton.jointNodes.count })
+            let old=##"{"version":1,"name":"Legacy","driver":"\##(bundled.driver)","colors":["#000000","#112233","#445566","#ffffff"]}"##
+            try archive([("manifest.json",Data(old.utf8))]).write(to:zip)
+            let external=try MetalAsset.load(zip)
+            precondition(external.name=="Legacy" && external.driver==pet.driver)
+            precondition(external.mesh.image==pet.mesh.image && external.mesh.positions==pet.mesh.positions)
+            do {
+                _=try MetalAsset.load(MetalArchive(zip),bundled:bundled)
+                preconditionFailure("A bundled pack must include its own GLB")
+            } catch MetalAssetError.manifest {}
         }
-        for driver in ["cat","glb"] {
-            let m = driver == "cat" ? #"{"version":1,"name":"x","driver":"cat"}"# :
-                #"{"version":1,"name":"x","driver":"glb","model":"pet.glb"}"#
+        for invalid in [
+            #"{"version":1,"name":"x","driver":"avian","colors":[]}"#,
+            #"{"version":1,"name":"x","driver":"cat","skin":"qiiwu-v1"}"#,
+            #"{"version":1,"name":"x","driver":"cat","model":"missing.glb","skin":"qiiwu-v1"}"#,
+            #"{"version":1,"name":"x","driver":"glb"}"#
+        ] { try reject(archive([("manifest.json",Data(invalid.utf8))]),file:zip) }
+        for driver in ["cat","avian","glb"] {
+            let m = #"{"version":1,"name":"x","driver":"\#(driver)","model":"pet.glb","skin":"qiiwu-v1"}"#
             try archive([("manifest.json",Data(m.utf8)),("pet.glb",bytes)]).write(to:zip)
             let pet=try MetalAsset.load(zip)
             precondition(pet.driver==driver && pet.rig==nil)

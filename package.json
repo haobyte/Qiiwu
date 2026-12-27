@@ -1,6 +1,6 @@
 {
   "name": "qiiwu",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "private": true,
   "description": "Qiiwu · 在 macOS 刘海和互动湖景中使用自己的 3D 模型与音乐",
   "scripts": {

@@ -2,7 +2,8 @@
   "version": 1,
   "name": "翠鸟",
   "driver": "avian",
-  "colors": ["#138998", "#133451", "#ff9139", "#ffefd6"],
+  "skin": "qiiwu-v1",
+  "model": "pet.glb",
   "wallpaper": {
     "type": "grove", "name": "晨雾山林",
     "perches": [[0.26,0.56],[0.73,0.42],[0.60,0.72]]

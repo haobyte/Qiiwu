@@ -1,20 +1,20 @@
 # Qiiwu
 
-**English** · [简体中文](README.zh-CN.md) · **[Download for Mac](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip)** · [Setup](#run-on-mac) · [Import a pet](#import-a-pet) · [Guardian demo](#guardian-demo) · [Privacy](#privacy)
+**English** · [简体中文](README.zh-CN.md) · **[Download for Mac](https://github.com/haobyte/Qiiwu/releases/download/v0.6.3/Qiiwu-0.6.3-universal.zip)** · [Setup](#run-on-mac) · [Import a pet](#import-a-pet) · [Guardian demo](#guardian-demo) · [Privacy](#privacy)
 
 A ginger cat walks around your Mac’s notch. A kingfisher flits between branches on your desktop. **Qiiwu** is a native macOS menu bar app that animates both pets with Swift and Metal. You can also bring your own 3D model.
 
-![The built-in kingfisher flies between branches above the macOS Dock on the Misty grove wallpaper](docs/kingfisher.gif)
+![The built-in kingfisher flies up from a branch, pecks the Apple logo three times and returns to its perch](docs/kingfisher.gif)
 
-*To try this scene, select **Kingfisher**, turn on **Wallpaper**, then click near a branch on the exposed desktop.*
+*Select **Kingfisher**, turn on **Wallpaper**, then click **Peck the Apple**. The third peck briefly cracks the screen as a visual effect.*
 
 ## Run on Mac
 
-**[Download Qiiwu 0.6.2 for macOS](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip)** · [Release notes](https://github.com/haobyte/Qiiwu/releases/tag/v0.6.2) · [SHA-256](https://github.com/haobyte/Qiiwu/releases/download/v0.6.2/Qiiwu-0.6.2-universal.zip.sha256)
+**[Download Qiiwu 0.6.3 for macOS](https://github.com/haobyte/Qiiwu/releases/download/v0.6.3/Qiiwu-0.6.3-universal.zip)** · [Release notes](https://github.com/haobyte/Qiiwu/releases/tag/v0.6.3) · [SHA-256](https://github.com/haobyte/Qiiwu/releases/download/v0.6.3/Qiiwu-0.6.3-universal.zip.sha256)
 
 The universal app runs on Apple silicon and Intel Macs with Metal support and macOS 13 or later. It’s signed with Developer ID and notarized by Apple.
 
-Unzip `Qiiwu-0.6.2-universal.zip`, quit any running copy of Qiiwu, then drag `Qiiwu.app` into **Applications**. Open it and click the house icon in the menu bar.
+Unzip `Qiiwu-0.6.3-universal.zip`, quit any running copy of Qiiwu, then drag `Qiiwu.app` into **Applications**. Open it and click the house icon in the menu bar.
 
 ### Build from source
 
@@ -31,10 +31,10 @@ Already downloaded the source ZIP? Unzip it, open Terminal in the folder contain
 
 ## Meet the pets
 
-Click the house icon in the menu bar. A fresh library starts with two pets generated in code. Both work without a model download, music or camera access.
+Click the house icon in the menu bar to choose a pet. Qiiwu’s author created [both models](NOTICE.md#built-in-pets) in Tripo and rigged them locally. The models and textures ship with the app, so you can play offline without a Tripo account, music or camera access.
 
 - **Ginger cat** walks beside the notch, twitches its ears and sways its tail. On a display without a notch, it walks just below the menu bar.
-- **Kingfisher** can **Peck the Apple** in the menu bar or perch in **Misty grove**. Turn off **Wallpaper** to reveal your usual desktop. Qiiwu leaves your macOS wallpaper settings alone.
+- **Kingfisher** can **Peck the Apple** in the menu bar or perch in **Misty grove**. Click near a branch on the exposed desktop to make the bird fly there. Turn off **Wallpaper** to reveal your usual desktop. Qiiwu leaves your macOS wallpaper settings alone.
 
 <img src="docs/menu-en.png" width="330" alt="The two built-in pets in My pets"> <img src="docs/loaded-en.png" width="330" alt="Kingfisher selected with Wallpaper, Full-resolution texture and Peck the Apple controls">
 
@@ -48,7 +48,7 @@ Choose one pet at a time. Qiiwu remembers your selection and each pack’s wallp
 | A Qiiwu pet pack (`.zip`) | **Add… → Import pack…** | Leave the ZIP intact. Its manifest selects the model, actions and optional interactive wallpaper. |
 | A compatible six-leg pack | **Add… → Import pack…** | Your pet can patrol all four screen edges or wade through the lake. Some packs let you parry a beam with your palm. |
 
-**Looking for palm parry?** You’ll need a separate [six-leg pack](docs/PACKS.en.md#drivers) with the required rig and actions. The built-in pets and standalone GLBs don’t offer camera controls. The repository includes the animation code but no six-leg models, Tripo models or music.
+**Looking for palm parry?** You’ll need a separate [six-leg pack](docs/PACKS.en.md#drivers) with the required rig and actions. The built-in pets and standalone GLBs don’t offer camera controls. The repository includes the animation code. Supply your own six-leg model and any music you want to use.
 
 [GLB and Tripo guide](docs/MODELS.md) · [Build a pet pack](docs/PACKS.en.md) · [Palm gestures and shields](docs/PACKS.en.md#palm-parry) · [Troubleshooting](docs/MODELS.md#troubleshooting)
 
@@ -121,4 +121,4 @@ The [early Metal preview](docs/PACKS.en.md#metal-desktop-preview) is a separate 
 
 </details>
 
-[Pack tests](docs/PACKS.en.md#test-a-pack) · [Signing and notarization](docs/RELEASE.md#local-builds) · [MIT license](LICENSE) · [Asset credits](NOTICE.md)
+[Pack tests](docs/PACKS.en.md#test-a-pack) · [Signing and notarization](docs/RELEASE.md#local-builds) · [MIT code license](LICENSE) · [Asset credits](NOTICE.md)

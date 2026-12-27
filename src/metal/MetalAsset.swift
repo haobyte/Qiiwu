@@ -1,6 +1,14 @@
 import Foundation
 import simd
 
+enum BundledPet: String, CaseIterable {
+    case cat = "@cat", bird = "@bird"
+
+    var resource: String { self == .cat ? "Ginger" : "Kingfisher" }
+    var driver: String { self == .cat ? "cat" : "avian" }
+    var archive: URL? { Bundle.main.url(forResource: resource, withExtension: "zip") }
+}
+
 struct MetalPart {
     let firstIndex, indexCount: Int
     let image: Data?
@@ -85,11 +93,18 @@ struct MetalAsset {
               !entry.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               ["glb","cat","avian","six-leg"].contains(entry.driver)
         else { throw MetalAssetError.manifest }
-        let generated = entry.driver == "cat" || entry.driver == "avian"
+        let character = entry.driver == "cat" || entry.driver == "avian"
         if let model = entry.model {
             guard model.hasSuffix(".glb"), zip.contains(model), model != entry.shield,
-                  !generated || entry.skin == "qiiwu-v1" else { throw MetalAssetError.manifest }
-        } else if !generated || entry.skin != nil { throw MetalAssetError.manifest }
+                  !character || entry.skin == "qiiwu-v1" else { throw MetalAssetError.manifest }
+        } else {
+            guard character, entry.skin == nil else { throw MetalAssetError.manifest }
+            if entry.driver == "avian" {
+                guard let colors=entry.colors, colors.count==4,
+                      colors.allSatisfy({ $0.utf8.count==7 && $0.first=="#" && $0.dropFirst().allSatisfy(\.isHexDigit) })
+                else { throw MetalAssetError.manifest }
+            }
+        }
         if entry.driver == "six-leg" {
             guard let rig=entry.rig,rig.hasSuffix(".json"),rig != "manifest.json",zip.contains(rig)
             else { throw MetalAssetError.manifest }
@@ -121,24 +136,32 @@ struct MetalAsset {
     static func load(_ url: URL) throws -> MetalAsset {
         if url.pathExtension.lowercased() == "glb" {
             let file = try MetalFile(url,limit:30 << 20)
-            var result = try model(file.read(0,file.size),name:url.deletingPathExtension().lastPathComponent)
-            // The standalone preview ships these two plain files. Generic
-            // imports (including GLBs supplied as Data) use their own clips.
-            if result.name=="Ginger" && result.skeleton.names.contains("Muzzle") { result.driver="cat" }
-            if result.name=="Kingfisher" && result.skeleton.names.contains("BeakTip") { result.driver="avian" }
-            return result
+            return try model(file.read(0,file.size),name:url.deletingPathExtension().lastPathComponent)
         }
-        let zip = try MetalArchive(url), entry = try manifest(zip)
-        if let file = entry.model {
-            var result = try NativeGLB(zip.read(file, limit:30 << 20)).load(name:entry.name,
-                        driver:entry.driver,bindings:entry.animations ?? [:])
-            if entry.driver == "six-leg", let key = entry.rig {
-                result.rig=try zip.read(key,limit:65536)
-            }
-            return result
+        return try load(MetalArchive(url))
+    }
+
+    static func load(_ zip: MetalArchive, bundled: BundledPet? = nil) throws -> MetalAsset {
+        let entry = try manifest(zip)
+        if let bundled {
+            guard entry.driver == bundled.driver, entry.model == "pet.glb" else { throw MetalAssetError.manifest }
         }
-        if entry.driver == "cat" { return try builtinCat(name:entry.name) }
-        guard let colors=entry.colors, colors.count==4 else { throw MetalAssetError.manifest }
-        return try builtinBird(colors:colors,name:entry.name)
+        let bytes: Data
+        if let file=entry.model {
+            bytes=try zip.read(file,limit:30 << 20)
+        } else {
+            // Legacy external packs specified only the species (and bird colours).
+            // Keep their name and scene, but always use the bundled mesh and texture.
+            guard let pet=BundledPet.allCases.first(where: { $0.driver == entry.driver }),
+                  let url=pet.archive else { throw MetalAssetError.manifest }
+            let source=try MetalArchive(url), skin=try manifest(source)
+            guard skin.driver == entry.driver, skin.model == "pet.glb" else { throw MetalAssetError.manifest }
+            bytes=try source.read("pet.glb",limit:30 << 20)
+        }
+        var result = try NativeGLB(bytes).load(name:entry.name,driver:entry.driver,bindings:entry.animations ?? [:])
+        if entry.driver == "six-leg", let key = entry.rig {
+            result.rig=try zip.read(key,limit:65536)
+        }
+        return result
     }
 }

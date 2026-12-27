@@ -1,7 +1,6 @@
 // Node verification of the actual skin hierarchy, independent of the GPU.
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {join} from 'node:path';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {bindSkin} from './reference/pet-skin.js';
@@ -9,10 +8,13 @@ import {legStep} from './reference/gait.mjs';
 import {makeStage} from './reference/stage.js';
 import {flight} from './reference/flight.mjs';
 
-const location=process.argv[2];
-const manifest=JSON.parse(readFileSync(new URL('../packs/Kingfisher/manifest.json',import.meta.url)));
 for(const [species,driver,joints] of [['Ginger','cat',23],['Kingfisher','avian',12]]){
-  const bytes=readFileSync(join(location,species+'.glb'));
+  const folder=new URL('../packs/'+species+'/',import.meta.url);
+  const manifest=JSON.parse(readFileSync(new URL('manifest.json',folder)));
+  assert.equal(manifest.driver,driver);
+  assert.equal(manifest.skin,'qiiwu-v1');
+  assert.equal(manifest.model,'pet.glb');
+  const bytes=readFileSync(new URL(manifest.model,folder));
   const length=bytes.readUInt32LE(12);
   assert.equal(bytes.readUInt32LE(8),bytes.length);
   const data=JSON.parse(bytes.subarray(20,20+length));

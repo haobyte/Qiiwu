@@ -81,8 +81,10 @@ struct AnimationTests {
         do { _=try morph("LINEAR",index:3);preconditionFailure("Invalid sparse index") }
         catch MetalAssetError.model {}
         print("Sparse morph intervals, shared weights, step, linear and cubic interpolation passed")
-        let cat=try PetMotion(MetalAsset.builtinCat()),bird=try PetMotion(MetalAsset.builtinBird())
-        for actor in [cat,bird] {
+        for bundled in BundledPet.allCases {
+            guard let url=bundled.archive else { throw MetalAssetError.archive }
+            let actor=try PetMotion(MetalAsset.load(MetalArchive(url),bundled:bundled))
+            precondition(actor.species == (bundled == .cat ? .cat : .bird))
             let a=actor.eye
             actor.animate(pose,time:0.13,bob:0,tuck:0,screen:screen,fly:1,peck:1)
             precondition(simd_distance(actor.eye,a) > 1e-4)

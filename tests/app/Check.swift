@@ -102,13 +102,23 @@ import MetalKit
             } else if args.contains("--packs") {
                 popover.performClose(nil)
                 if !muted { toggleMute() }
+                func checkSkin(_ pet:BundledPet) async throws {
+                    try check(pack?.key==pet.rawValue && pack?.driver==pet.driver && !fullTexture && stage.textureWidth==1024,
+                              pet.resource+" uses its downsampled skin")
+                    await switchTextureQuality()
+                    try check(fullTexture && stage.textureWidth==4096 && importNote==nil,
+                              pet.resource+" loads the full-resolution atlas")
+                    await switchTextureQuality()
+                    try check(!fullTexture && stage.textureWidth==1024 && pack?.key==pet.rawValue,
+                              pet.resource+" restores the daily texture and selection")
+                }
                 await choosePack("@cat")
                 try check(stage.kind == .cat && actions.isEmpty && !supportsEyes && !supportsWallpaper,"Cat has no unrelated actions")
+                try await checkSkin(.cat)
                 try snapshot("cat-notch")
                 await choosePack("@bird")
                 try check(pack?.bird==true && actions==[.peck] && !supportsEyes && !supportsPatrolRange,"Kingfisher controls")
-                let original=stage.textureWidth
-                try check(original>0,"Kingfisher loaded")
+                try await checkSkin(.bird)
                 setWallpaper(true)
                 try check(stage.grove != nil && wallpaper.monitorsInstalled,"Grove wallpaper click handling")
                 try snapshot("grove")

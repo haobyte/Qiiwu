@@ -53,33 +53,21 @@ extension PetLibrary {
 }
 
 extension AppDelegate {
-    private var catPackURL: URL? { Bundle.main.url(forResource:"Ginger",withExtension:"zip") }
-    private var birdPackURL: URL? { Bundle.main.url(forResource:"Kingfisher",withExtension:"zip") }
-
     func packURL(for key:String) -> URL? {
-        switch key {
-        case "@cat": return catPackURL
-        case "@bird": return birdPackURL
-        default: return packFiles.first { $0.lastPathComponent == key }
-        }
+        if let pet=BundledPet(rawValue:key) { return pet.archive }
+        return packFiles.first { $0.lastPathComponent == key }
     }
 
-    @MainActor func previewBuiltins() async {
-        // A local build can supply rendered portraits for both skinned pets.
-        // Keep the original selection IDs and avoid loading two 4K skins at startup.
-        if catPackURL != nil {
-            for (key,name) in [("@cat","Ginger"),("@bird","Kingfisher")] {
-                if let file=Bundle.main.url(forResource:name,withExtension:"png") {
-                    packIcons[key]=NSImage(contentsOf:file)
-                }
+    @MainActor func previewBuiltins() {
+        // Load only the portraits at startup. Decode the selected skin on demand.
+        for pet in BundledPet.allCases {
+            guard pet.archive != nil,
+                  let file=Bundle.main.url(forResource:pet.resource,withExtension:"png"),
+                  let portrait=NSImage(contentsOf:file) else {
+                importMessages=[.packFailed]
+                continue
             }
-            return
-        }
-        for key in ["@cat","@bird"] {
-            do {
-                let asset = try (key == "@cat" ? MetalAsset.builtinCat() : MetalAsset.builtinBird())
-                packIcons[key] = NSImage(data:try stage.portrait(asset))
-            } catch { importMessages=[.packFailed] }
+            packIcons[pet.rawValue]=portrait
         }
     }
 
@@ -118,7 +106,7 @@ extension AppDelegate {
         var staged:URL?
         do {
             var key=requested
-            let bundled=key=="@cat" || key=="@bird"
+            let bundled=BundledPet(rawValue:key) != nil
             var source=external ?? packURL(for:key)
             if let file=external {
                 guard !bundled,PetLibrary.packExtensions.contains(file.pathExtension.lowercased()),!key.hasPrefix(".") else { throw ImportIssue.format }
@@ -139,7 +127,8 @@ extension AppDelegate {
                 }
                 source=library.packs.appendingPathComponent(key)
             }
-            let url=source,selected=key
+            guard let url=source else { throw ImportIssue.format }
+            let selected=key
             let payload=try await Task.detached {
                 try autoreleasepool { try PackPayload(key:selected,url:url) }
             }.value

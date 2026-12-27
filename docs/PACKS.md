@@ -4,13 +4,13 @@
 
 角色包是一个 ZIP，用 `manifest.json` 告诉 Qiiwu 如何展示模型、播放动作，以及可以使用哪些壁纸、音乐和交互。主应用用 Swift 读取 ZIP 和 GLB，用 MetalKit 绘制，用 AVFoundation 播放音频。角色包不执行脚本，读取时不会把包内文件解压到磁盘。
 
-**公开版内置程序生成的橘猫和翠鸟。** 体验山林壁纸和「啄苹果」可以直接选翠鸟。闭眼召唤和手掌盾反需要另备支持这些功能的六足角色包。仓库不附带六足模型、私人 GLB 或角色配乐。
+**作者用 Tripo 生成了内置的橘猫和翠鸟，在本地为它们绑定了骨骼。** 体验山林壁纸和「啄苹果」可以直接选翠鸟。闭眼召唤和手掌盾反需要另备支持这些功能的六足角色包。仓库不附带六足模型或角色配乐。
 
-[制作和安装](#制作和安装) · [常规模型示例](#常规模型示例) · [内置驱动](#内置驱动) · [壁纸](#壁纸) · [手掌盾反](#手掌盾反) · [本地绑定模型](#本地绑定模型v06)
+[制作和安装](#制作和安装) · [常规模型示例](#常规模型示例) · [内置驱动](#内置驱动) · [壁纸](#壁纸) · [手掌盾反](#手掌盾反) · [猫和鸟的骨骼绑定](#猫和鸟的骨骼绑定)
 
 ## 制作和安装
 
-想先试试打包流程？在项目根目录运行下面的命令，把[翠鸟清单](../packs/Kingfisher/manifest.json)单独打成一个可导入的角色包。它会使用应用生成的翠鸟，无需模型文件。显式指定输出文件时脚本会覆盖同名 ZIP，请选一个未使用的路径。
+想先试试打包流程？在项目根目录运行下面的命令，把[翠鸟清单](../packs/Kingfisher/manifest.json)和同目录的 `pet.glb` 打成一个可导入的角色包。显式指定输出文件时脚本会覆盖同名 ZIP，请选一个未使用的路径。
 
 ```sh
 python3 scripts/pack.py packs/Kingfisher ~/MyBird.zip
@@ -76,8 +76,8 @@ python3 scripts/pack.py ~/MyPet
 | `driver` | 资源和功能 |
 | --- | --- |
 | `glb` | 指定 `model`。可巡游并使用湖景、山林或照片壁纸。普通 GLB 角色包不提供登场、瞄准或演出配乐 |
-| `cat` | 橘猫在刘海两侧活动，无刘海时在菜单栏下方走动。忽略壁纸、音乐和全屏演出，不显示操作栏 |
-| `avian` | 可用 `grove` 或 `photo` 壁纸。程序生成的鸟用四个 `#RRGGBB` 颜色，依次设置背、翼、胸、颊。需要 `show.type` 为 `peck`。参见[翠鸟示例](../packs/Kingfisher/manifest.json) |
+| `cat` | 橘猫在刘海两侧活动，无刘海时在菜单栏下方走动。忽略壁纸、音乐和全屏演出，不显示操作栏。参见[橘猫示例](../packs/Ginger/manifest.json) |
+| `avian` | 可用 `grove` 或 `photo` 壁纸。需要 `show.type` 为 `peck`。参见[翠鸟示例](../packs/Kingfisher/manifest.json) |
 | `six-leg` | 必须指定 `model`、`rig` 和 `lake` 壁纸。兼容的六足绑定可以逐脚涉水、沿屏幕边缘巡游、瞄准和登场 |
 
 翠鸟的 `show.hits` 指定三次啄击时间，单位为秒。首次晚于 2.7 秒，相邻两次间隔大于 0.54 秒，最后一次早于 12 秒。`show.reach` 控制弧线高度，取值大于 0.15 且小于 0.8。第三次啄击在鸟嘴投影处产生裂纹。目标位置根据菜单栏高度估算，隐藏菜单栏时可能看不到苹果图标。
@@ -173,13 +173,16 @@ python3 scripts/pack.py ~/MyPet
 
 更换录音时重新打包并替换库中的 ZIP，无需重新编译应用。
 
-## 本地绑定模型（v0.6）
+## 猫和鸟的骨骼绑定
 
-`cat` 和 `avian` 角色包可同时声明 `"skin":"qiiwu-v1"` 和 `"model":"pet.glb"`，由 Qiiwu 逐帧驱动蒙皮。直接加载 GLB 不会调用专属动作。交换已绑定的角色时请使用 ZIP。
+内置[橘猫](../packs/Ginger/)和[翠鸟](../packs/Kingfisher/)的目录各有一份 `manifest.json`、一个带贴图的 `pet.glb` 和一张 `preview.png`。构建脚本将清单和模型打入角色 ZIP，另将预览图用于菜单卡片。构建时无需重新生成模型或绑定骨骼。
+
+制作自己的 `cat` 或 `avian` 角色包时，在清单中同时声明 `"skin":"qiiwu-v1"` 和 `"model":"pet.glb"`。通过 ZIP 导入后，Qiiwu 会逐帧驱动蒙皮。直接导入 GLB 只使用文件自带的动画。
+
+旧版外部 `cat` 和 `avian` 包若省略了 `model` 和 `skin`，会使用对应的内置模型。旧版 `avian` 清单的 `colors` 仍须提供四个 `#RRGGBB` 颜色值。翠鸟的外观由模型自带的贴图决定，修改这些值不会改变羽色。
 
 - 猫和鸟都用 Y 向上、+X 向前的静止姿态，关节初始旋转为单位四元数。参考绑定包含 `Body`、`Head` 和 `Blink` 表情。猫的四条腿为 `Upper → Lower → Paw`，尾巴为六节串联，`Muzzle` 提供定位。鸟的双翼为 `Wing → Fan → Tip`，`BeakTip` 标注喙尖。关节命名和约束见 [Motion.swift](../src/metal/Motion.swift)。
-- [rig_pets.py](../scripts/rig_pets.py) 为两份原始扫描专用，依赖 NumPy 和 SciPy。输入为减面后、未压缩、单材质且内嵌贴图的 `Ginger-Qiiwu.glb` 和 `Kingfisher-Qiiwu.glb`。其他模型需要重新标定关节和权重。输出带骨骼、蒙皮和眨眼形变。
-- 将 `Ginger.glb`、`Kingfisher.glb` 和两个同名 PNG 预览图放在同一目录。执行 `python3 scripts/build.py --package --rigged-pets DIR`，把 `DIR` 换成这个目录。产物在 `private/local-release.noindex/`，保留内置卡片和偏好键。常规 `python3 scripts/build.py --package` 不读取这些素材。请勿向公开仓库提交个人资源。
+- [rig_pets.py](../scripts/rig_pets.py) 针对内置猫鸟绑定前的网格编写，依赖 NumPy 和 SciPy。输入为减面后、未压缩、单材质且内嵌贴图的 `Ginger-Qiiwu.glb` 和 `Kingfisher-Qiiwu.glb`。其他模型需要重新标定关节和权重。输出带骨骼、蒙皮和眨眼形变。
 
 ## 代码入口
 
@@ -199,10 +202,10 @@ QIIWU_TEST_PACK="/path/to/MyPet.zip" npm run test:app
 
 ## Metal 桌宠试用版
 
-`python3 scripts/build_metal.py --package` 构建早期独立试用版 `Qiiwu Metal.app`。它有独立的菜单和偏好设置，可只读打开本机六足 ZIP。默认不附带个人模型，不会把打开的 ZIP 复制到主应用。完整的导入、音频、相机和演出功能见主应用 `Qiiwu.app`。
+`python3 scripts/build_metal.py --package` 构建早期独立试用版 `Qiiwu Metal.app`。它和主应用内置相同的橘猫和翠鸟，使用独立的菜单和偏好设置。它可只读打开本机六足 ZIP，不会把打开的 ZIP 复制到主应用。完整的导入、音频、相机和演出功能见主应用 `Qiiwu.app`。
 
-在试用版的 Metal 菜单中开启「湖景壁纸」，每只角色首次默认关闭。无需修改清单或绑定文件。湖面、礁石、倒影和脚步水花由原生 Metal 绘制。湖景开启时不能翻跟头，切换到本地绑定的猫或鸟会退出湖景。
+在试用版的 Metal 菜单中开启「湖景壁纸」，每只角色首次默认关闭。无需修改清单或绑定文件。湖面、礁石、倒影和脚步水花由原生 Metal 绘制。湖景开启时不能翻跟头，切换到内置猫或鸟会退出湖景。
 
-如有本地绑定模型和 PNG 预览图，可用 `python3 scripts/build_metal.py --rigged-pets DIR --package` 打包私人版本。独立的桌面检查使用 `python3 scripts/build_metal.py --check --rigged-pets DIR`，请在仓库外的 `.noindex` 源码副本中运行。将 `QIIWU_TEST_PACK` 设为六足测试 ZIP 的绝对路径，再运行生成的检查应用内的可执行文件。
+要单独检查试用版，请在仓库外的 `.noindex` 源码副本中运行 `python3 scripts/build_metal.py --check`。将 `QIIWU_TEST_PACK` 设为六足测试 ZIP 的绝对路径，再运行生成的检查应用内的可执行文件。
 
 给该程序添加 `--measure`，可依次测量桌宠、自由涉水、仅刘海、隐藏角色和关闭湖景后的占用。添加 `--full-size` 可复测原始分辨率。请保持桌面可见。输出包括进程物理内存、CPU、Metal 命令缓冲区执行时间和完成帧率。

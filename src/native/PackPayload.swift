@@ -18,17 +18,10 @@ struct PackPayload {
         let features:Features?, wallpaper:Wall?, show:Show?, shield:String?, music:String?, cues:[String:String]?
     }
 
-    init(key:String,url:URL?) throws {
-        guard let url else {
-            guard key=="@cat" else { throw ImportIssue.format }
-            asset=try MetalAsset.builtinCat()
-            info=CharacterPack(actions:[],key:key,name:asset.name,scene:"none",backdrop:"",driver:"cat",hasTrack:false,eyeSummon:false)
-            grove=nil;hits=[];reach=0;shield=nil;music=nil;cues=[:]
-            return
-        }
+    init(key:String,url:URL) throws {
         let zip=try MetalArchive(url)
         let m=try JSONDecoder().decode(Manifest.self,from:zip.read("manifest.json",limit:65536))
-        let model=try MetalAsset.load(url)
+        let model=try MetalAsset.load(zip,bundled:BundledPet(rawValue:key))
         asset=model
         let six=model.driver=="six-leg", bird=model.driver=="avian", cat=model.driver=="cat"
         let wall=cat ? nil : m.wallpaper

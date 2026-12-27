@@ -10,10 +10,10 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from build_paths import BUILD, DIST, LOCAL_RELEASE, ROOT
+from build_paths import BUILD, DIST, ROOT
+from bundled_pets import build_pets
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--rigged-pets", type=Path, help="Include two local rigged pets")
 parser.add_argument("--check", action="store_true", help="Build the isolated desktop test target")
 parser.add_argument("--package", action="store_true", help="Create a local signed ZIP as well")
 args = parser.parse_args()
@@ -21,7 +21,7 @@ if args.check and args.package:
     parser.error("The check target cannot be packaged")
 arch = platform.machine()
 version = json.loads((ROOT / "package.json").read_text())["version"]
-base = BUILD if args.check else LOCAL_RELEASE if args.rigged_pets else DIST
+base = BUILD if args.check else DIST
 base.mkdir(parents=True, exist_ok=True)
 out = Path(tempfile.mkdtemp(dir=base, prefix="Metal-" + version + "-", suffix=".noindex"))
 name = "Qiiwu Metal Check" if args.check else "Qiiwu Metal"
@@ -45,16 +45,7 @@ shutil.copyfile(ROOT / "NOTICE.md", resources / "NOTICE.md")
 for filename in ["sierra-cove.webp","boulder_01.bin","boulder_01_diff.webp",
                  "namaqualand_boulder_04.bin","namaqualand_boulder_04_diff.webp"]:
     shutil.copyfile(ROOT / "assets/lake" / filename, resources / filename)
-if args.rigged_pets:
-    for stem in ["Ginger", "Kingfisher"]:
-        for ext in [".glb", ".png"]:
-            src = args.rigged_pets / (stem + ext)
-            if src.is_symlink() or not src.is_file() or src.stat().st_size > 32 * 1024**2:
-                raise SystemExit("Expected a local rigged pet and its preview")
-            shutil.copyfile(src, resources / (stem + ext))
-    (resources / "NOTICE.txt").write_text(
-        "This private build includes two locally supplied pets and previews. "
-        "Their artwork is not covered by the code license.\n")
+build_pets(resources)
 
 sources = sorted((ROOT / "src/metal").glob("*.swift"))
 sources.extend(ROOT / "src/native" / (f + ".swift") for f in [

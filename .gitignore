@@ -5,6 +5,8 @@ dist/
 .DS_Store
 __pycache__/
 *.glb
+!/packs/Ginger/pet.glb
+!/packs/Kingfisher/pet.glb
 *.gltf
 *.m4a
 *.mp3

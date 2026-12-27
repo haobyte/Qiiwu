@@ -176,7 +176,12 @@ extension AppDelegate {
         try check(!hasModel && importNote == Phrase.duplicate.zh,"Duplicate music rejected before import")
         setLanguage(.english)
         try check(importNote == Phrase.duplicate.en, "Existing error switches language")
+        await choosePack("@bird")
+        try check(pack?.key=="@bird" && pets.isEmpty && packFiles.isEmpty && !wallpaper.isRunning &&
+                  !fullTexture && importNote==nil, "First Kingfisher selection shows only the two built-ins")
+        try await menu("loaded-en",dark:true)
         setLanguage(.system)
+        try await menu("loaded",dark:true)
         await loadSelection([still])
         try await wait(0.5)
         try check(hasModel && activePet?.animated == false && panel.isVisible,"Static GLB loads on desktop")

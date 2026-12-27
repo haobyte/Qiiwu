@@ -1,8 +1,9 @@
 from build_paths import BUILD as out, ROOT as root
+from bundled_pets import build_pets
 import subprocess, sys
 out.mkdir(exist_ok=True)
 subprocess.run([sys.executable,'tests/pack_writer.py'],cwd=root,check=True)
-for feature in ['pack','performance','motion','notch-entrance','paw-patrol','notch','lake-patrol','lake-search','model','locomotion','beam','parry','shatter','ricochet','stunts','ridge-path','guardian-route','edge-entrance','patrol-curiosity','lake-stride','effect-canvas','pet-surface','lake-resources']:
+for feature in ['pack','skins','performance','motion','notch-entrance','paw-patrol','notch','lake-patrol','lake-search','model','locomotion','beam','parry','shatter','ricochet','stunts','ridge-path','guardian-route','edge-entrance','patrol-curiosity','lake-stride','effect-canvas','pet-surface','lake-resources']:
     subprocess.run(['node','tests/'+feature+'.mjs'],cwd=root,check=True)
 for feature,source in [('language','Language'),('eye','EyeClosureGate'),('palm','PalmGate'),('placement','PetPlacement'),('frame-pacing','FramePacing')]:
     test=out/(feature+'-test')
@@ -11,7 +12,8 @@ for feature,source in [('language','Language'),('eye','EyeClosureGate'),('palm',
     subprocess.run([test],cwd=root,check=True)
 
 # Test the native animation, pose and import code independently of a desktop.
-core=['Archive','MetalAsset','GLTF','Builtins']
+core=['Archive','MetalAsset','GLTF']
+build_pets(out)
 for group,modules in [
     ('Patrol',['Patrol','DesktopViewport']), ('Walk',['LakeWalk']),
     ('Journey',['Patrol','LakeWalk','LakeJourney']),
