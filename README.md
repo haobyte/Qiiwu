@@ -1,166 +1,95 @@
 # Qiiwu
 
-简体中文 · [English](README.en.md)
+**English** · [简体中文](README.zh-CN.md) · [Build and run](#run-on-mac) · [Import a pet](#import-a-pet) · [Guardian demo](#guardian-demo) · [Privacy](#privacy)
 
-在 Mac 的菜单栏养一只桌宠。让翠鸟从刘海飞向苹果标志，让橘猫在刘海两侧探头、散步，或用自己的 GLB 模型和音乐。内置角色由程序生成，附合成音效，不含用户模型或背景音乐。
+A ginger cat walks around your Mac’s notch. A kingfisher flits between branches on your desktop. **Qiiwu** is a native macOS menu bar app that animates both pets with Swift and Metal. You can also bring your own 3D model.
 
-主应用 `Qiiwu.app` 使用 Swift、AppKit 和 SwiftUI。MetalKit 负责桌宠、壁纸和演出的实时绘制，AVFoundation 负责音频和相机采集。应用运行时不加载网页、WebKit 或 JavaScript。
+![The built-in kingfisher flies between branches above the macOS Dock on the Misty grove wallpaper](docs/kingfisher.gif)
 
-## 角色包与壁纸
+*To try this scene, select **Kingfisher**, turn on **Wallpaper**, then click near a branch on the exposed desktop.*
 
-Qiiwu 需要支持 Metal 的 Mac 和 macOS 13 或更高版本。如果已有应用压缩包，解压后把 `Qiiwu.app` 拖进「应用程序」并打开。也可以[从源码运行](#从源码运行)。
+## Run on Mac
 
-点击菜单栏的小屋图标，在「我的宠物」中选一张卡片。下方显示该宠物支持的操作。选择翠鸟可以点击「啄苹果」，或开启专属壁纸「晨雾山林」，再点击桌面让它换一根树枝。壁纸开关跟随各自的角色包，关闭壁纸或选择普通 GLB 会露出系统壁纸。点面板外可收起菜单。
+**Source only for now.** GitHub’s **Code → Download ZIP** contains the source. There’s no prebuilt app in [Releases](https://github.com/haobyte/Qiiwu/releases) yet.
 
-<img src="docs/menu.png" width="330" alt="首次打开时的内置橘猫和翠鸟"> <img src="docs/loaded.png" width="330" alt="选中翠鸟后的壁纸、贴图和啄苹果选项">
-
-**添加… → 导入包…** 直接选择角色包 `.zip`，无需解压。旧版 `.qiiwu` 和 `.coory` 仍可导入。也可通过「添加… → 打开角色包目录」把文件放进 `~/Library/Application Support/app.qiiwu.pet/Packs/` 后重新打开菜单。要移除角色包，先切换到另一只宠物，再从这个目录移除对应的文件。参见[角色包制作指南](docs/PACKS.md)。
-
-六足角色可以把演出音乐（`music`）、战斗音效（`cues`）和盾牌（`shield`）分别放在角色包里。没有 `cues` 时使用合成音效，没有 `shield` 时显示内置骑士盾。要更新音频或素材，先切换到其他宠物，在角色包目录替换同名 ZIP，再选回该角色。重新导入内容有变的同名包会多出一张卡片。
-
-只有 `six-leg` 角色包支持在清单顶层指定 `shield`。可用透明背景的 PNG 或 WebP 图片，也可用 `"shield": "shield.glb"` 指向独立的三维盾牌。将盾牌导出为自包含的 GLB 2.0，正面朝 +Z，顶部朝 +Y，贴图嵌入文件。使用静态三角网格，不带动画、骨骼或变形目标。建议先试约 5 万个三角面，详细限制见[盾牌制作说明](docs/PACKS.md#六足角色的盾牌)。
-
-**贴图清晰度**　默认加载角色贴图时将最长边限制在 1024 像素。要看原图细节，选中角色包，在「宠物设置」里打开「原始分辨率贴图」。切换贴图会保留宠物的暂停和隐藏状态。原始分辨率贴图可能增加内存占用。选项保存在本机，各角色包共用。直接导入的 GLB 卡片不显示这个开关。
-
-**为什么重装后还能看到以前的宠物？** 公开版只内置橘猫和翠鸟。重装应用会沿用本机的 Qiiwu 宠物库，包括已经导入的旧版角色包。Qiiwu 不会自动导入 Coory 的角色包或偏好设置。要使用旧包，请在「添加… → 导入包…」里选择文件。
-
-[加载自己的文件](#加载自己的文件) · [语言设置](#语言设置) · [用 Tripo 生成模型](#用-tripo-生成模型) · [常见问题](#常见问题) · [从源码运行](#从源码运行)
-
-## 加载自己的文件
-
-1. 打开 `Qiiwu.app`。首次启动会显示加载面板。以后点击菜单栏的小屋图标可以重新打开。
-2. 点击 **「添加… → 添加宠物和音乐…」**，选择一个或多个 `.glb` 文件。按住 ⌘ 可多选，也可以同时选一首登场音乐。
-3. 在 **「我的宠物」** 中点击缩略图切换。带勾的是当前宠物，一次显示一只。点「添加…」可继续安装，超过六只时用左右箭头翻页。
-4. 模型背对你时，点「旋转 90°」。Qiiwu 会分别记住每只宠物的朝向，重启后恢复上次选中的宠物。
-5. 直接导入带动画的 GLB 后，点击「刘海登场」或「登场演出」试听音乐。静态模型也可以通过[光束配置](#可选的光束演出)启用登场。角色包的演出优先使用包内音乐，没有自带音乐时使用默认登场音乐。没选音乐也能登场。
-
-| 文件 | 支持范围 |
-| --- | --- |
-| 模型 | 单文件 GLB 2.0，最多 30 MiB。嵌入三角网格及 PNG、JPEG 或 WebP 贴图。材质使用基础色和基础色贴图，暂不读取顶点色、法线贴图或金属度与粗糙度贴图。 |
-| 动画 | 可选。优先播放名称包含 Walk、Run、Swim、Fly、走或跑的第一段动作，未匹配时播放第一段。建议使用原地循环动作。 |
-| 音乐 | 可选。每次加载一首本地 MP3、M4A 或 WAV，最多 24 MiB。直接导入的 GLB 和六足角色的常规登场为 14 秒。开启[手掌盾反](#手掌盾反)后，演出时长随结果变化。默认音乐较短时会循环，结束前淡出。 |
-
-**安装与移除**　新模型会加入本机宠物库，内容相同的文件不会重复安装。旧版 Qiiwu 已加载的模型会自动迁移。点击缩略图下方的「移除」可删除当前 GLB 模型，也可右键点击某张 GLB 卡片单独移除。移除当前模型时会自动切换到其他可用模型，移除最后一个模型仍保留默认音乐。移除只会删除应用内的副本。需要换歌时点「添加…」选择新的音频文件。
-
-## 语言设置
-
-在菜单栏点击小屋图标，点击右上角齿轮。「全局设置」中的「语言」可以选「跟随系统」「中文」或「English」。首次启动跟随 macOS，按偏好顺序选用支持的语言。中文地区和文字变体统一显示简体中文，未匹配时使用英文。手动选择立即生效，重启后保留，随时可以切回系统设置。摄像头授权弹窗和文件选择器的系统按钮由 macOS 控制。
-
-## 用 Tripo 生成模型
-
-已经有 GLB 可以跳过这一节。Tripo 是独立的在线工具，在网站上生成并下载模型后，再从 Qiiwu 加载。应用不会代你上传素材或调用 Tripo 服务。
-
-### 1. 准备参考图并生成
-
-打开 [Tripo Studio](https://studio.tripo3d.ai/)，选择 **图像生成 3D**。上传一张你有权使用的全身图。建议画面中只有一个主体，背景简洁，头、脚、尾巴都在画面内，四肢尽量分开。多角度图片可选用[多视图生成](https://www.tripo3d.ai/zh/product-doc/studio/model-generation/multi-view-to-3d)，各视角要保持同一姿势和比例。
-
-没有参考图时，可在「模型」中选 **文本**，把方括号里的内容换成自己的描述。
-
-```text
-[你的角色外形]，完整全身，自然站立，四肢彼此分开，轮廓清晰，
-[主色与材质]，单个角色，不要地台、场景、文字或背景道具。
-```
-
-点击生成，在 3D 预览中旋转模型，检查背面、脚底、尾巴和贴图。建议先用较轻的网格，约 1 万至 5 万个三角面和 2K 贴图。如预览只有灰色网格，可进入纹理模块补充材质。这个面数是桌宠的建议起点。
-
-官方说明见 [图像生成 3D](https://www.tripo3d.ai/zh/product-doc/studio/model-generation/image-to-3d)、[文本生成 3D](https://www.tripo3d.ai/zh/product-doc/studio/model-generation/text-to-3d) 和 [纹理与 PBR](https://www.tripo3d.ai/zh/product-doc/studio/module-post-processing/texture-pbr)。
-
-### 2. 需要走路动作时再绑定
-
-静态 GLB 可以直接用。Qiiwu 会让模型移动、转向和起伏，不会自动生成骨骼或逐腿步态。
-
-若希望角色自己迈步，在 Tripo 中选择「绑定」，按模型身体结构完成绑定，再进入「动画」，选择原地行走或跑步动作并预览。建议先导出一段循环动作，避免动作本身的位移和桌宠巡游叠加。特殊身体结构可能需要手工调整。详见 [Tripo 骨骼绑定与动画](https://www.tripo3d.ai/zh/product-doc/studio/module-post-processing/rigging-animation)。
-
-### 3. 导出并加载
-
-选中模型，点击「导出」，按下表设置并下载。具体选项以你的 Tripo 工作区为准。
-
-| 导出选项 | 建议设置 |
-| --- | --- |
-| 格式 | **GLB**，一个文件 |
-| 包含纹理 | 开启，贴图嵌入 GLB |
-| 包含绑定、包含动画 | 做过动画时都开启 |
-| 压缩 | 如提供网格压缩选项，请关闭 Draco 和 Meshopt。使用普通位图贴图。 |
-
-文件超过 30 MiB 时，先降低面数或贴图分辨率再导出。回到 Mac，点击菜单栏的小屋图标 →「添加…」→「添加宠物和音乐…」，选择下载的 GLB。成功后面板会显示缩略图、名称和「静态模型」或「动画模型」。[Tripo 官方导出说明](https://www.tripo3d.ai/zh/product-doc/studio/export-and-integration/export-dcc)
-
-## 常见问题
-
-- **没有模型能用吗？** 可以。橘猫只在刘海旁活动，无刘海时在菜单栏下方走动。翠鸟可以开启山林壁纸，也可以表演啄苹果。
-- **模型不能加载？** 如果下载的是压缩的单独模型，请先解压，再选 GLB。角色包 ZIP 则直接用「导入包…」打开。应用不读取其他目录中的贴图，也不访问外部链接。当前不支持 Draco、Meshopt、KTX2 或 GPU 实例化扩展。过于复杂的模型可能被拒绝。
-- **动作没播放或方向不对？** 检查导出时是否包含动画片段，建议用 Y 轴朝上、正面朝 +Z 的模型。面板里的旋转按钮可调整水平朝向。
-- **没听到音乐？** 点击齿轮，在「全局设置」里检查静音状态和默认登场音乐，再选一只支持登场的宠物播放演出。日常巡游和「瞄准鼠标」不会播放音乐。
-- **有文件导入失败？** 每个模型单独验证，其他有效模型仍会加入宠物库。一次只能选择一首音乐，选中多首时请重新选择。
-
-![专属壁纸的湖面](docs/lake.jpg)
-
-## 为宠物添加壁纸
-
-直接导入的 GLB 使用系统壁纸。想让宠物在湖边巡游或在自选照片中移动，可以把模型和壁纸制作成[角色包](docs/PACKS.md)，再通过「添加… → 导入包…」安装。普通 `glb` 角色包支持巡游和壁纸互动，不提供登场、瞄准或演出音乐。
-
-**六足角色的活动范围**　选中六足角色，在「宠物设置」里选择「活动范围」。无论湖景壁纸是否开启，都可以切换。Qiiwu 会分别记住每只六足角色的选择。
-
-- **自由活动（默认）**　桌宠模式下，角色从右上角慢慢爬下来，沿屏幕四边巡游。开启湖景后，角色还会在近处涉水，沿远山的山脊行走，爬上画面两侧，在上沿倒挂。
-- **仅刘海**　桌宠在刘海两侧活动，湖景中沿刘海下沿爬行。屏幕没有刘海时，角色在屏幕顶部中央活动。
-
-活动范围只影响日常巡游和重生。支持登场的角色仍会全屏演出。桌宠模式下点「沿边登场」，角色会沿屏幕边缘爬入画面。湖景模式下点「踏水登场」，角色会踏着水花向你走来。手掌盾反同样保留全屏效果。
-
-## 手掌盾反
-
-在支持闭眼召唤的六足角色上开启「手掌盾反」，点登场按钮或闭眼召唤。「瞄准鼠标」不会触发盾反。看到角色蓄力时，向镜头张开手掌，让手腕和四指留在画面内，保持到开炮。盾牌会跟随掌心，开炮时展开到视野中央。三维盾牌还会随掌心位置倾斜，正面格挡时在光束撞上前转正，受击后回弹。
-
-| 开炮前的手势 | 湖景中的效果 |
-| --- | --- |
-| 指尖朝上，手掌保持竖直 | 光束原路反弹，击中角色 |
-| 指尖朝画面左侧倾约 30° 并保持 | 光束打在岩石上，碎石飞溅 |
-| 指尖朝画面右侧倾约 30° 并保持 | 光束扫过湖面，激起一串水花 |
-| 手掌保持竖直，向下移约摄像头画面高度的 12%，再停住 | 湖面腾起一道水柱 |
-| 开炮前约 0.3 秒向镜头推掌，让画面里的手掌明显变大 | 触发完美盾反，撞盾时有约 0.7 秒的慢动作 |
-
-桌宠模式下，向左、向右或向下反射会在对应的屏幕边缘迸出火花。
-
-**正面反击**　演出约 25 秒。反击命中后，机身迸出蓝白光，火团和浓烟随爆炸升起。零件消失后画面留空 2.5 秒。选择「自由活动」时，重生的角色从屏幕侧边探头，沿着边缘向下爬。选择「仅刘海」时，角色在刘海附近重生，无刘海时在屏幕顶部中央重生。
-
-**没挡住**　开启盾反后，如果开炮时没识别到张开的手掌，画面会出现玻璃裂纹。角色从破洞后凑近看你，随后碎片飞回原位。碎屏特效约 5 秒，整场演出约 16 秒。
-
-## 可选的光束演出
-
-想让直接导入的 GLB 模型转头瞄准并发出光束，可以在本机 `~/Library/Application Support/app.qiiwu.pet/Effects/beam/` 放入 `models.json`，然后重新打开 Qiiwu。每条记录的键为 GLB 文件的 SHA-256 小写十六进制值。可用 `shasum -a 256 宠物.glb` 获取。示例中的 `Pivot` 是指向本地正 X 轴的头部节点，`origin` 是光点在节点坐标系内的位置。
-
-```json
-{
-  "<sha256>": { "joint": "Pivot", "origin": [0.12, 0.06, 0] }
-}
-```
-
-匹配成功后会显示「瞄准鼠标」。光束登场会短暂闪白。可以在同一目录放入本地 WAV 音效。「瞄准鼠标」使用 `attack.wav`（5.55 秒，第 3.48 秒发射），刘海或屏幕边缘登场使用 `entrance.wav`（14 秒，第 10.48 秒发射）。角色包及其湖景演出不读取此目录。静音同时控制音乐与音效。应用不附带上述文件。
-
-## 隐私与控制
-
-Qiiwu 无需账号。模型、音乐和缩略图保存在本机。专属壁纸一次覆盖一块显示器，不改变系统壁纸设置。应用会根据点击位置和窗口范围判断桌面遮挡，不截屏，不记录点击历史。
-
-**摄像头权限**　兼容的六足角色提供「闭眼检测」和「手掌盾反」，每次启动时两项都关闭。打开任一开关时，Qiiwu 立即检查权限，必要时请求授权。若已拒绝，可按提示打开「系统设置 → 隐私与安全性 → 摄像头」，允许 Qiiwu 访问后再打开开关。系统限制访问时会单独提示。如果在运行中移动或替换了应用，请退出 Qiiwu，从最终安装位置重新打开。
-
-**手掌盾反**　仅开启盾反时，授权后摄像头保持关闭，直到登场才启动，开炮或取消时关闭。即使画面卡住，应用也会在 13 秒内停止本次手掌识别。本机渲染器只接收掌心位置和手势类别。摄像头画面不保存、不上传。
-
-**闭眼检测**　开启并授权后，睁眼校准约两秒，再闭眼约半秒可触发登场。两项都开启时，手掌识别结束后摄像头会保持开启，演出结束后恢复闭眼检测。详见[隐私说明](docs/PRIVACY.md)。
-
-## 从源码运行
-
-在支持 Metal 的 Mac 上安装 Xcode 命令行工具和 Python 3.9+。在项目根目录运行以下命令即可构建并启动主应用，无需安装 Node.js 或 npm。
+You’ll need a Mac with Metal support, macOS 13 or later, Xcode Command Line Tools and Python 3.9+. To install the command line tools, run `xcode-select --install` if needed.
 
 ```sh
+git clone https://github.com/haobyte/Qiiwu.git
+cd Qiiwu
 python3 scripts/build.py
 open dist.noindex/Qiiwu.app
 ```
 
-本地构建默认使用本机架构和临时签名。运行 `python3 scripts/build.py --package` 可同时生成带 `adhoc` 标记的 ZIP。已使用 npm 的开发者也可以用 `npm run build`、`npm start` 和 `npm run package` 分别构建、启动和打包。
+Already downloaded the source ZIP? Unzip it, open Terminal in the folder containing `scripts/`, and run the last two commands. The build targets your Mac and uses an ad hoc signature. You can drag `Qiiwu.app` from `dist.noindex/` into Applications.
 
-构建、测试及本地保留的应用副本都放在以 `.noindex` 结尾的目录中，避免 Spotlight 索引多个同名应用。通用版、签名和公证见[发布指南](docs/RELEASE.md)。
+## Meet the pets
 
-### 运行测试
+Click the house icon in the menu bar. A fresh library starts with two pets generated in code. Both work without a model download, music or camera access.
 
-开发测试另需 Node.js 22+ 和 npm。`npm ci` 安装测试和生成测试素材所需的依赖。`tests/reference/` 保留旧版 JavaScript 渲染逻辑用于对照，不随主应用分发。
+- **Ginger cat** walks beside the notch, twitches its ears and sways its tail. On a display without a notch, it walks just below the menu bar.
+- **Kingfisher** can **Peck the Apple** in the menu bar or perch in **Misty grove**. Turn off **Wallpaper** to reveal your usual desktop. Qiiwu leaves your macOS wallpaper settings alone.
+
+<img src="docs/menu-en.png" width="330" alt="The two built-in pets in My pets"> <img src="docs/loaded-en.png" width="330" alt="Kingfisher selected with Wallpaper, Full-resolution texture and Peck the Apple controls">
+
+Choose one pet at a time. Qiiwu remembers your selection and each pack’s wallpaper setting. The gear opens **General settings** for language, default entrance music and **Mute all**.
+
+## Import a pet
+
+| What you have | Where to open it | What to expect |
+| --- | --- | --- |
+| A standalone `.glb` | **Add… → Add pets and music…** | A pet at the top of the screen. Animated models can play a walk cycle. A static model moves as a whole. |
+| A Qiiwu pet pack (`.zip`) | **Add… → Import pack…** | Leave the ZIP intact. Its manifest selects the model, actions and optional interactive wallpaper. |
+| A compatible six-leg pack | **Add… → Import pack…** | Your pet can patrol all four screen edges or wade through the lake. Some packs let you parry a beam with your palm. |
+
+**Looking for palm parry?** You’ll need a separate [six-leg pack](docs/PACKS.en.md#drivers) with the required rig and actions. The built-in pets and standalone GLBs don’t offer camera controls. The repository includes the animation code but no six-leg models, Tripo models or music.
+
+[GLB and Tripo guide](docs/MODELS.md) · [Build a pet pack](docs/PACKS.en.md) · [Palm gestures and shields](docs/PACKS.en.md#palm-parry) · [Troubleshooting](docs/MODELS.md#troubleshooting)
+
+## Guardian demo
+
+These three silent clips show what a custom six-leg pack can do. **The Guardian is not a built-in pet.** The pack, 3D models, textures and audio are not included in the repository or the app.
+
+### Screen edge patrol
+
+Watch the right edge of the desktop. The Guardian crawls down, rounds the corner and walks in front of the Dock.
+
+<img src="docs/guardian-edge.gif" width="768" alt="The Guardian follows the right and bottom edges of a Mac desktop, passing in front of the Dock">
+
+### Lake entrance
+
+With the lake wallpaper on, the Guardian wades toward you behind the Dock. Each footstep sends ripples across the water.
+
+<img src="docs/guardian-lake.gif" width="768" alt="The Guardian splashes through the lake behind the macOS Dock and a window">
+
+### Palm parry
+
+The first shot bounces off the shield and the Guardian explodes. In a second take, the beam gets through and cracks spread across the desktop. This clip uses simulated hand input and includes brief flashes.
+
+<img src="docs/guardian-parry.gif" width="768" alt="Two takes on a Mac desktop, first a successful shield reflection, then a missed block with a simulated cracked screen">
+
+*For privacy, these demos combine Qiiwu’s Metal animation with selected macOS interface elements captured separately.*
+
+> Qiiwu is an independent project, unaffiliated with and not endorsed by Nintendo. The third-party character and shield artwork belong to their respective rights holders and are outside [Qiiwu’s MIT license](NOTICE.md#guardian-demo).
+
+## Privacy
+
+Your models and music stay on your Mac. Qiiwu requires no account and has no telemetry or upload service. Interactive wallpapers use click positions and window bounds to detect exposed desktop areas. Qiiwu doesn’t take screenshots or keep a click history.
+
+**Eye closure detection** and **Palm parry** are separate switches, both off at launch. Turning either on checks camera permission. Frames stay in memory on your Mac. [Camera timing and local data](docs/PRIVACY.md#local-data)
+
+- With **Palm parry** alone, click the entrance button to start the camera. **Aim** won’t trigger a parry.
+- For hands-free summoning, enable **Eye closure detection**. Your pet hides while it waits. After calibration, close your eyes for half a second. To summon again, reopen your eyes and allow 20 seconds between triggers.
+
+## How it runs
+
+[Swift computes the joint poses](src/metal/Motion.swift) and [Metal draws the animated mesh](src/metal/MetalRenderer.swift). The pet moves inside a small transparent window. Qiiwu only shifts the window when the pet reaches its edge. The app runs without WebKit or JavaScript.
+
+The [frame scheduler](src/native/FramePacing.swift) targets 18 fps near the notch, 24 fps for free roaming or an active wallpaper, and 30 fps during shows. A paused desktop pet stops drawing. A visible wallpaper can keep moving at 18 fps while the pet rests.
+
+## Development
+
+To create a local ZIP, run `python3 scripts/build.py --package`. Add `--universal` to build for Apple silicon and Intel. Only the test suite needs Node.js 22+ and npm. Run it from the repository root.
 
 ```sh
 npm ci
@@ -168,15 +97,22 @@ npm test
 npm run test:app
 ```
 
-- `npm test` 检查原生角色解析、骨骼动画、行走和演出时序，也会运行手势测试和旧版行为对照测试。
-- `npm run test:app` 使用独立应用身份和隔离目录，检查空状态、批量导入、缩略图、宠物切换、独立朝向、演出、移除、重启恢复、旧版数据迁移及摄像头权限和超时处理。测试需登录桌面会话，会短暂显示菜单。它全程静音，使用模拟检测器，不调用真实摄像头。测试几何体与静音文件在 `build.noindex/check/` 生成。安装 FFmpeg 后还会检查 MP3、M4A。
-- 默认测试无需外部角色包。要额外测试六足角色在湖景中闭眼召唤的完整流程，请在仓库外的 `.noindex` 目录准备独立源码副本，运行 `npm ci`，将 `QIIWU_TEST_PACK` 设为本地测试包的绝对路径，再运行 `npm run test:app`。测试库会复制角色包。该包需自带音乐，支持暂停、隐藏、翻跟头、瞄准、登场和闭眼检测。
-- 从 `design/Qiiwu-house-v1.png` 生成应用图标可运行 `swift scripts/icon.swift` 和 `iconutil -c icns -o assets/Qiiwu.icns build.noindex/Qiiwu.iconset`。
+The app checks need a logged-in macOS desktop. They use an isolated library, muted audio and a simulated camera. Menus may appear briefly. FFmpeg enables extra MP3 and M4A checks.
 
-### 早期轻量桌宠试用版
+<details>
+<summary>Other build commands</summary>
 
-`python3 scripts/build_metal.py --package` 可单独构建早期的 `Qiiwu Metal.app`。它有独立的菜单和偏好设置，可用于日常巡游和湖景试验。需要完整的导入、音频、摄像头和演出功能时，请使用上面的主应用。两版同时运行会显示两只桌宠。详见[试用版说明](docs/PACKS.md#metal-桌宠试用版)。
+The npm shortcuts are `npm run build`, `npm start` and `npm run package`. The JavaScript in `tests/reference/` is used only for comparison tests.
 
-## 许可
+To regenerate the icon from the [original artwork](design/Qiiwu-house-v1.png), run these commands from the repository root.
 
-项目自有代码和图标采用 [MIT 许可](LICENSE)。第三方依赖和湖景素材见 [NOTICE](NOTICE.md)。请使用自己有权使用且来源可信的模型、参考图和音乐。用户加载的文件不会被收进构建产物。
+```sh
+swift scripts/icon.swift
+iconutil -c icns -o assets/Qiiwu.icns build.noindex/Qiiwu.iconset
+```
+
+The [early Metal preview](docs/PACKS.en.md#metal-desktop-preview) is a separate app with its own preferences.
+
+</details>
+
+[Pack tests](docs/PACKS.en.md#test-a-pack) · [Signing and notarization](docs/RELEASE.md#local-builds) · [MIT license](LICENSE) · [Asset credits](NOTICE.md)

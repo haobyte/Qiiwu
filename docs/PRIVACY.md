@@ -8,14 +8,13 @@
 
 只有支持闭眼召唤的六足角色包提供「闭眼检测」和「手掌盾反」。两项开关相互独立，每次启动都关闭。打开任一开关时，Qiiwu 立即检查摄像头权限，必要时请求授权。已拒绝时，可通过提示进入「系统设置 → 隐私与安全性 → 摄像头」更改权限。若系统限制访问，Qiiwu 会单独提示。运行中移动或替换应用后，请退出并从最终安装位置重新打开。
 
-仅启用盾反时，授权后摄像头保持关闭，登场时才启动，开炮或取消时关闭。每次手掌识别最长 13 秒，即使渲染器没有响应，应用也会停止识别。两项都开启时，演出期间暂停闭眼检测，手掌识别结束后摄像头保持开启，演出结束后恢复闭眼检测。
+仅启用盾反时，授权后摄像头保持关闭，登场时才启动，开炮或取消时关闭。应用会为手掌识别设置 13 秒超时。若没有收到开炮通知，超时任务会请求停止识别。这个任务在主线程执行，如果主线程阻塞，停止时间可能延后。两项都开启时，演出期间暂停闭眼检测，手掌识别结束后摄像头保持开启，演出结束后恢复闭眼检测。
 
 本机 Vision 识别手部关键点。Qiiwu 根据掌心移动、指尖倾角和画面中手掌大小的变化判断手势。传给本机渲染器的手部数据只有掌心位置和手势类别（正面、左、右、下、前推）。开炮后就不再需要手部数据。碎屏和自愈由程序绘制，角色凑近破洞探看时不会重新启动摄像头。
 
 原始画面、手部关键点与校准数据仅在本机内存中处理，不录制、不上传、不使用麦克风。切换宠物或模式、系统睡眠、退出应用时，检测会自动关闭。湖景加载失败并退回桌宠模式时也会关闭检测。可在系统设置的隐私与安全性中撤销授权。
 
-模型和音乐的加载在本机完成。README 提到的 Tripo 是独立第三方服务。只有你在该网站主动提交的图片或文字会交给该服务处理，Qiiwu 不连接 Tripo。
-
+模型和音乐的加载在本机完成。模型指南提到的 Tripo 是独立第三方服务。Qiiwu 不连接 Tripo，也不会代你提交图片或文字。
 
 ## Local data
 
@@ -29,11 +28,13 @@ Qiiwu stores each pack’s wallpaper setting and each six-leg pet’s **Roaming 
 
 Only compatible six-leg packs offer eye closure detection and palm parry. Each has its own switch, and both start off on every launch. Turning on either switch checks camera permission immediately and prompts you if needed. If you denied access, use the link in the prompt to change it in System Settings → Privacy & Security → Camera. Qiiwu shows a separate message if the system restricts access. If you move or replace the app while it’s running, quit Qiiwu and reopen it from its final location.
 
-With only palm parry enabled, the camera stays off after you grant permission. It starts with an entrance and stops on firing or cancellation. Qiiwu limits each hand tracking session to 13 seconds even if the renderer stops responding. With both features enabled, eye detection pauses during the show. The camera stays on after hand tracking stops, and eye detection resumes when the show ends.
+With only palm parry enabled, the camera stays off after you grant permission. It starts with an entrance and stops on firing or cancellation. Qiiwu schedules a 13-second timeout to stop hand tracking if the firing event never arrives. A blocked main thread can delay the timeout. With both features enabled, eye detection pauses during the show. The camera stays on after hand tracking stops, and eye detection resumes when the show ends.
 
 Vision detects hand joints locally. Qiiwu recognizes gestures from palm motion, fingertip tilt and changes in the apparent size of the hand. The local renderer receives only a palm position and a gesture category (center, left, right, down or forward push). Hand tracking ends when the shot fires. Qiiwu draws the glass breaking and healing in code. The pet peering through the hole does not restart the camera.
 
 Frames, hand joints and calibration data are processed only in memory. Qiiwu does not save or upload camera images or use the microphone. Switching pets or modes, putting your Mac to sleep, or quitting Qiiwu stops detection. Detection also stops if the lake fails to load and Qiiwu returns to pet mode. You can revoke camera access in System Settings at any time.
+
+Models and music load locally. Tripo, mentioned in the model guide, is an independent third-party service. Qiiwu does not connect to Tripo or send it images or text on your behalf.
 
 ## 独立 Metal 桌宠试用版
 
